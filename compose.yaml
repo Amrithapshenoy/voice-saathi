@@ -1,0 +1,7 @@
+services:
+  voice-saathi:
+    build: .
+    ports:
+      - "8080:80"
+    container_name: voice-saathi
+    restart: unless-stopped
