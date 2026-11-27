@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceSaathi - Your Voice Assistant</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f4ff;
+  color: #25264b;
+}
+header {
+  background: #3730a3;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+header h1 { margin: 0; font-size: 28px; }
+header p { margin-bottom: 0; }
+.container {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 25px;
+}
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px #00000010;
+  text-align: center;
+}
+select, input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d4d4e8;
+  border-radius: 9px;
+  margin: 10px 0;
+  font-size: 16px;
+}
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 13px 20px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.mic {
+  background: #4f46e5;
+  color: white;
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  font-size: 40px;
+  margin: 20px;
+}
+.mic:hover { background: #3730a3; }
+.mic:disabled { opacity: .6; cursor: wait; }
+.send {
+  background: #3730a3;
+  color: white;
+  width: 100%;
+}
+.response {
+  background: #eef0ff;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: left;
+  margin-top: 20px;
+  min-height: 100px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.status { color: #666; font-size: 14px; }
+.examples {
+  text-align: left;
+  background: #fafaff;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 20px;
+  line-height: 1.8;
+}
+footer { text-align: center; color: #777; padding: 20px; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎙️ VoiceSaathi</h1>
+  <p>Your voice, your language, your access to services.</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+  <h2>Welcome to VoiceSaathi!</h2>
+  <p>Get help with government schemes and services simply by speaking.</p>
+
+  <label for="language"><b>Choose your language</b></label>
+  <select id="language" onchange="changeLanguage()">
+    <option value="en-IN">English</option>
+    <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+    <option value="hi-IN">हिन्दी (Hindi)</option>
+    <option value="ta-IN">தமிழ் (Tamil)</option>
+    <option value="te-IN">తెలుగు (Telugu)</option>
+  </select>
+
+  <button class="mic" id="micButton" onclick="startListening()">🎤</button>
+  <p><b>Tap the microphone and speak</b></p>
+  <p class="status" id="status">Ready to listen...</p>
+
+  <div class="response">
+    <b>Assistant's Response</b>
+    <p id="response">Hello! How can I help you today?</p>
+  </div>
+
+  <input id="userInput" type="text"
+    placeholder="Or type your question here..."
+    onkeydown="if(event.key==='Enter') sendMessage()">
+
+  <button class="send" onclick="sendMessage()">Send Message</button>
+
+  <div class="examples">
+    <b>Try asking:</b>
+    <ul>
+      <li>I want to apply for a scholarship.</li>
+      <li>What documents do I need?</li>
+      <li>Tell me about government schemes.</li>
+      <li>How can I check my application status?</li>
+      <li>Repeat the instructions.</li>
+    </ul>
+  </div>
+
+</div>
+</div>
+
+<footer>
+  VoiceSaathi © 2026 | Making digital services accessible to everyone.
+  <br>Prototype demonstration – Sample information only.
+</footer>
+
+<script>
+const translations = {
+  "en-IN": {
+    welcome: "Hello! How can I help you today?",
+    scholarship: "I can help you understand the scholarship application process. First, check the eligibility requirements. You may need your Aadhaar details, income certificate, academic records and bank details. Requirements vary by scheme.",
+    documents: "Commonly required documents include Aadhaar card, income certificate, address proof, bank passbook and educational certificates. The exact list depends on the scheme.",
+    schemes: "There are different government schemes for students, farmers, senior citizens and workers. Tell me which category you belong to, and I can guide you with sample information.",
+    status: "To check your application status, visit the official website of the scheme and use your application or registration number. Never share your OTP or password with anyone.",
+    repeat: "I'm happy to repeat the instructions. Tell me which information you need again.",
+    fallback: "Sorry, I could not understand that clearly. Could you please repeat your question in a simpler way?"
+  },
+  "kn-IN": {
+    welcome: "ನಮಸ್ಕಾರ! ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?",
+    scholarship: "ವಿದ್ಯಾರ್ಥಿವೇತನಕ್ಕೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ. ಸಾಮಾನ್ಯವಾಗಿ ಆಧಾರ್ ವಿವರಗಳು, ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ, ಅಂಕಪಟ್ಟಿ ಮತ್ತು ಬ್ಯಾಂಕ್ ವಿವರಗಳು ಬೇಕಾಗಬಹುದು. ಯೋಜನೆಯ ಪ್ರಕಾರ ದಾಖಲೆಗಳು ಬದಲಾಗಬಹುದು.",
+    documents: "ಸಾಮಾನ್ಯವಾಗಿ ಆಧಾರ್ ಕಾರ್ಡ್, ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ, ವಿಳಾಸದ ದಾಖಲೆ, ಬ್ಯಾಂಕ್ ಪಾಸ್ ಬುಕ್ ಮತ್ತು ಶಿಕ್ಷಣದ ಪ್ರಮಾಣಪತ್ರಗಳು ಬೇಕಾಗಬಹುದು.",
+    schemes: "ವಿದ್ಯಾರ್ಥಿಗಳು, ರೈತರು, ಹಿರಿಯ ನಾಗರಿಕರು ಮತ್ತು ಕಾರ್ಮಿಕರಿಗಾಗಿ ವಿವಿಧ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳಿವೆ. ನಿಮಗೆ ಯಾವ ಯೋಜನೆಯ ಬಗ್ಗೆ ಮಾಹಿತಿ ಬೇಕು?",
+    status: "ಅರ್ಜಿ ಸ್ಥಿತಿಯನ್ನು ತಿಳಿಯಲು ಸಂಬಂಧಿತ ಯೋಜನೆಯ ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್‌ಗೆ ಭೇಟಿ ನೀಡಿ. ನಿಮ್ಮ ಅರ್ಜಿ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಿ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ. OTP ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.",
+    repeat: "ಖಂಡಿತವಾಗಿಯೂ! ಯಾವ ಮಾಹಿತಿಯನ್ನು ಮತ್ತೆ ವಿವರಿಸಬೇಕು ಎಂದು ತಿಳಿಸಿ.",
+    fallback: "ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಸರಿಯಾಗಿ ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಮಾತನಾಡಿ."
+  },
+  "hi-IN": {
+    welcome: "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?",
+    scholarship: "मैं आपको छात्रवृत्ति आवेदन प्रक्रिया समझने में मदद कर सकता हूँ। आमतौर पर आधार कार्ड, आय प्रमाण पत्र, अंकपत्र और बैंक विवरण की आवश्यकता हो सकती है।",
+    documents: "आमतौर पर आधार कार्ड, आय प्रमाण पत्र, पते का प्रमाण, बैंक पासबुक और शैक्षणिक प्रमाण पत्र की आवश्यकता होती है।",
+    schemes: "छात्रों, किसानों, वरिष्ठ नागरिकों और श्रमिकों के लिए अलग-अलग सरकारी योजनाएँ हैं। आप किस योजना के बारे में जानना चाहते हैं?",
+    status: "आवेदन की स्थिति जानने के लिए संबंधित योजना की आधिकारिक वेबसाइट पर जाएँ और अपना आवेदन नंबर दर्ज करें। अपना OTP किसी के साथ साझा न करें।",
+    repeat: "बिल्कुल! बताइए कि आपको कौन सी जानकारी दोबारा चाहिए।",
+    fallback: "माफ़ कीजिए, मैं आपकी बात समझ नहीं पाया। कृपया फिर से बोलें।"
+  },
+  "ta-IN": {
+    welcome: "வணக்கம்! நான் உங்களுக்கு எப்படி உதவ முடியும்?",
+    scholarship: "உதவித்தொகைக்கு விண்ணப்பிக்க தேவையான வழிமுறைகளை நான் விளக்குகிறேன். ஆதார் விவரங்கள், வருமானச் சான்றிதழ், மதிப்பெண் சான்றிதழ் மற்றும் வங்கி விவரங்கள் தேவைப்படலாம்.",
+    documents: "பொதுவாக ஆதார் அட்டை, வருமானச் சான்றிதழ், முகவரி சான்று, வங்கி புத்தகம் மற்றும் கல்விச் சான்றிதழ்கள் தேவைப்படலாம்.",
+    schemes: "மாணவர்கள், விவசாயிகள், முதியவர்கள் மற்றும் தொழிலாளர்களுக்கு பல்வேறு அரசு திட்டங்கள் உள்ளன.",
+    status: "விண்ணப்ப நிலையை அறிய சம்பந்தப்பட்ட திட்டத்தின் அதிகாரப்பூர்வ இணையதளத்தைப் பார்க்கவும். உங்கள் OTP-ஐ யாரிடமும் பகிர வேண்டாம்.",
+    repeat: "நிச்சயமாக! எந்த தகவலை மீண்டும் விளக்க வேண்டும்?",
+    fallback: "மன்னிக்கவும், உங்கள் கேள்வி புரியவில்லை. மீண்டும் சொல்லுங்கள்."
+  },
+  "te-IN": {
+    welcome: "నమస్కారం! నేను మీకు ఎలా సహాయం చేయగలను?",
+    scholarship: "స్కాలర్‌షిప్ దరఖాస్తు ప్రక్రియను అర్థం చేసుకోవడంలో నేను సహాయం చేస్తాను. ఆధార్ వివరాలు, ఆదాయ ధృవీకరణ పత్రం, మార్కుల జాబితా మరియు బ్యాంక్ వివరాలు అవసరం కావచ్చు.",
+    documents: "సాధారణంగా ఆధార్ కార్డు, ఆదాయ ధృవీకరణ పత్రం, చిరునామా రుజువు, బ్యాంక్ పాస్‌బుక్ మరియు విద్యా ధృవీకరణ పత్రాలు అవసరం కావచ్చు.",
+    schemes: "విద్యార్థులు, రైతులు, వృద్ధులు మరియు కార్మికుల కోసం వివిధ ప్రభుత్వ పథకాలు ఉన్నాయి.",
+    status: "దరఖాస్తు స్థితిని తెలుసుకోవడానికి సంబంధిత పథకం అధికారిక వెబ్‌సైట్‌ను సందర్శించండి. మీ OTPని ఎవరితోనూ పంచుకోవద్దు.",
+    repeat: "తప్పకుండా! ఏ సమాచారాన్ని మళ్లీ వివరించాలి?",
+    fallback: "క్షమించండి, మీ ప్రశ్న అర్థం కాలేదు. దయచేసి మళ్లీ చెప్పండి."
+  }
+};
+
+let lastResponse = "";
+let recognition;
+
+function changeLanguage() {
+  const lang = document.getElementById("language").value;
+  showResponse(translations[lang].welcome);
+}
+
+function showResponse(message) {
+  lastResponse = message;
+  document.getElementById("response").textContent = message;
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(message);
+    speech.lang = document.getElementById("language").value;
+    speech.rate = 0.9;
+    speechSynthesis.speak(speech);
+  }
+}
+
+function processMessage(message) {
+  const text = message.toLowerCase();
+  const lang = document.getElementById("language").value;
+  const t = translations[lang];
+
+  if (/repeat|again|ಮತ್ತೆ|दोबारा|மீண்டும்|మళ్లీ/.test(text)) {
+    showResponse(t.repeat);
+  } else if (/scholarship|student|ವಿದ್ಯಾರ್ಥಿವೇತನ|छात्रवृत्ति|உதவித்தொகை|స్కాలర్/.test(text)) {
+    showResponse(t.scholarship);
+  } else if (/document|certificate|ದಾಖಲೆ|ಪ್ರಮಾಣಪತ್ರ|दस्तावेज|प्रमाण पत्र|ஆவண|சான்றிதழ்|పత్రాలు/.test(text)) {
+    showResponse(t.documents);
+  } else if (/scheme|ಯೋಜನೆ|योजना|திட்டம்|పథకం/.test(text)) {
+    showResponse(t.schemes);
+  } else if (/status|application|ಅರ್ಜಿ|स्थिति|आवेदन|விண்ணப்ப|దరఖాస్తు/.test(text)) {
+    showResponse(t.status);
+  } else {
+    showResponse(t.fallback);
+  }
+}
+
+function sendMessage() {
+  const input = document.getElementById("userInput");
+  const message = input.value.trim();
+  if (!message) return;
+
+  document.getElementById("status").textContent = "You said: " + message;
+  input.value = "";
+  processMessage(message);
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("status").textContent =
+      "Voice recognition is not supported in this browser. Please use Chrome or type your question.";
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = document.getElementById("language").value;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 3;
+
+  const button = document.getElementById("micButton");
+  button.disabled = true;
+  document.getElementById("status").textContent = "Listening... Please speak.";
+
+  recognition.onresult = function(event) {
+    const message = event.results[0][0].transcript;
+    document.getElementById("status").textContent = "You said: " + message;
+    processMessage(message);
+  };
+
+  recognition.onerror = function(event) {
+    const errors = {
+      "not-allowed": "Microphone permission denied. Please allow microphone access.",
+      "no-speech": "No speech detected. Please try again.",
+      "network": "Network error. Please check your internet connection.",
+      "audio-capture": "No microphone was detected."
+    };
+    document.getElementById("status").textContent =
+      errors[event.error] || "Something went wrong. Please try again.";
+  };
+
+  recognition.onend = function() {
+    button.disabled = false;
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
